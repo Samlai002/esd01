@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2026年11月份環境服務部營運、財務及風險控管數據報告 — 行政管理儀表板</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Noto Sans TC', 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #f6f1e7;
+      color: #2c2620;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+    .tab-panel {
+      animation: fadeIn 0.22s ease-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .table-wrap::-webkit-scrollbar {
+      height: 6px;
+    }
+    .table-wrap::-webkit-scrollbar-thumb {
+      background: #d6c8b2;
+      border-radius: 9999px;
+    }
+    @media print {
+      body {
+        background-color: #ffffff !important;
+        color: #1f2937 !important;
+      }
+      header {
+        background-color: #2c2620 !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      .no-print {
+        display: none !important;
+      }
+      main, section {
+        max-width: 100% !important;
+      }
+      .rounded-xl, .rounded-2xl {
+        box-shadow: none !important;
+        break-inside: avoid;
+      }
+    }
+  </style>
+</head>
+<body data-report-month="2026-11" class="min-h-screen flex flex-col antialiased selection:bg-amber-700 selection:text-white">
+
+  <!-- Top Month Archive Navigation Bar (populated by external nav.js) -->
+  <div id="esd-month-nav-bar"></div>
+
+  <!-- Top Executive Header -->
+  <header class="bg-[#2c2620] text-[#faf6ef] border-b border-[#463c32] shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-6">
+      <div class="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-4">
+        <div class="space-y-1.5 max-w-4xl">
+          <div class="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full text-xs font-medium bg-amber-400/15 text-amber-200 border border-amber-300/30">
+            <span class="w-1.5 h-1.5 rounded-full bg-amber-300"></span>
+            <span id="badge-text">行政管理儀表板 · Executive Review</span>
+          </div>
+          <h1 id="report-title" class="text-xl sm:text-2xl lg:text-[26px] font-bold tracking-tight text-[#fffcf7] leading-snug">
+            簡報： 2026年11月份環境服務部營運、財務及風險控管數據報告
+          </h1>
+          <p id="report-date" class="text-xs sm:text-sm text-[#d9cfc1] font-medium">
+            日期： 2026年12月1日  |  錦綉花園物業管理處 — 環境服務部 (ESD)
+          </p>
+        </div>
+
+        <!-- Top Action Controls: Print/PDF + Bilingual Toggle -->
+        <div class="no-print flex flex-wrap items-center self-start lg:self-center gap-2.5 shrink-0">
+          <button
+            id="btn-print"
+            type="button"
+            onclick="printDashboard()"
+            class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-[#f5efe4] text-[#2c2620] hover:bg-[#ebe1d0] border border-[#d8cbb5] shadow-sm transition-all cursor-pointer"
+            title="Print or Save as PDF"
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-amber-800" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 9V2h12v7M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2M6 14h12v8H6v-8z" />
+            </svg>
+            <span id="btn-print-label">列印 / PDF</span>
+          </button>
+
+          <div class="flex items-center bg-[#3a322a] p-1 rounded-xl border border-[#54493e]" role="group" aria-label="Language Switcher">
+            <button
+              id="btn-zh"
+              type="button"
+              onclick="setLanguage('zh')"
+              class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all cursor-pointer bg-amber-700 text-white shadow-sm"
+            >
+              繁體中文
+            </button>
+            <button
+              id="btn-en"
+              type="button"
+              onclick="setLanguage('en')"
+              class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all cursor-pointer text-[#d9cfc1] hover:text-white"
+            >
+              English (EN)
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Top Summary Line -->
+      <div class="mt-4 pt-4 border-t border-[#463c32] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+        <p id="top-summary-line" class="text-sm sm:text-base font-medium text-[#f3e8d2] leading-relaxed">
+          團隊共處理屋苑內服務個案 489宗。以下為園境、清潔、採購及物業營運之數據記錄與分析。
+        </p>
+        <span id="data-period-tag" class="text-xs text-[#c7bba9] shrink-0">
+          2026年度 · 11月份數據
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Executive KPI Strip & Visual Overview -->
+  <section class="bg-[#fdfaf3] border-b border-[#e4d9c5]">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5">
+      <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 mb-6">
+        <div class="rounded-xl border border-[#e3d7c3] bg-[#faf5ea] p-4 hover:border-amber-600/50 transition-colors">
+          <div id="kpi-1-label" class="text-xs font-semibold text-[#6f6354] uppercase tracking-wide">本月處理屋苑個案</div>
+          <div class="mt-1.5 flex items-baseline gap-2">
+            <span class="text-2xl font-bold text-[#2c2620] tabular-nums">489</span>
+            <span id="kpi-1-sub" class="text-xs font-medium text-emerald-700 bg-emerald-100/70 px-2 py-0.5 rounded-full">100% 已跟進</span>
+          </div>
+        </div>
+        <div class="rounded-xl border border-[#e3d7c3] bg-[#faf5ea] p-4 hover:border-amber-600/50 transition-colors">
+          <div id="kpi-2-label" class="text-xs font-semibold text-[#6f6354] uppercase tracking-wide">大型營運合約總估值</div>
+          <div class="mt-1.5 flex items-baseline gap-2">
+            <span class="text-2xl font-bold text-[#2c2620] tabular-nums">HK$5.89M</span>
+            <span id="kpi-2-sub" class="text-xs font-medium text-amber-800 bg-amber-100/80 px-2 py-0.5 rounded-full">7 份合約</span>
+          </div>
+        </div>
+        <div class="rounded-xl border border-[#e3d7c3] bg-[#faf5ea] p-4 hover:border-amber-600/50 transition-colors">
+          <div id="kpi-3-label" class="text-xs font-semibold text-[#6f6354] uppercase tracking-wide">P.P. 採購單報價確認率</div>
+          <div class="mt-1.5 flex items-baseline gap-2">
+            <span class="text-2xl font-bold text-[#2c2620] tabular-nums">98.0%</span>
+            <span id="kpi-3-sub" class="text-xs font-medium text-sky-800 bg-sky-100/70 px-2 py-0.5 rounded-full">193 / 197 宗</span>
+          </div>
+        </div>
+        <div class="rounded-xl border border-[#e3d7c3] bg-[#faf5ea] p-4 hover:border-amber-600/50 transition-colors">
+          <div id="kpi-4-label" class="text-xs font-semibold text-[#6f6354] uppercase tracking-wide">職安健 (OSH) 平安卡合規率</div>
+          <div class="mt-1.5 flex items-baseline gap-2">
+            <span class="text-2xl font-bold text-[#2c2620] tabular-nums">100%</span>
+            <span id="kpi-4-sub" class="text-xs font-medium text-emerald-800 bg-emerald-100/70 px-2 py-0.5 rounded-full">編制 75 人</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Compact Executive Charts Row -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div class="rounded-xl border border-[#e3d7c3] bg-[#fffdf8] p-4">
+          <div class="flex items-center justify-between mb-2">
+            <h2 id="exec-chart-1-title" class="text-sm font-bold text-[#2c2620]">各部門採購單分佈 (總數 197 宗)</h2>
+            <span class="text-[11px] text-[#7a6d5e]">P.P. Count Breakdown</span>
+          </div>
+          <div class="h-52 relative">
+            <canvas id="execProcurementChart"></canvas>
+          </div>
+        </div>
+        <div class="rounded-xl border border-[#e3d7c3] bg-[#fffdf8] p-4">
+          <div class="flex items-center justify-between mb-2">
+            <h2 id="exec-chart-2-title" class="text-sm font-bold text-[#2c2620]">2026年首11個月滅鼠成效累計 (749 隻)</h2>
+            <span class="text-[11px] text-[#7a6d5e]">Rodent Control YTD</span>
+          </div>
+          <div class="h-52 relative">
+            <canvas id="execRatChart"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Navigation Tabs & Content -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+    <!-- 4 Navigation Tabs -->
+    <nav aria-label="Department Tabs" class="no-print bg-[#fffdf8] rounded-xl border border-[#e3d7c3] p-1.5 shadow-sm mb-6 grid grid-cols-2 lg:grid-cols-4 gap-1.5">
+      <button
+        id="tab-btn-landscape"
+        type="button"
+        onclick="switchTab('landscape')"
+        class="tab-btn flex items-center justify-center gap-2 px-3 py-2.5 rounded-lg text-xs sm:text-sm font-semibold transition-all cursor-pointer bg-[#2c2620] text-[#fffcf7] shadow-sm"
+      >
+        <span>🌳</span>
+        <span id="tab-label-landscape">園境管理</span>
+      </button>
+      <button
+        id="tab-btn-cleaning"
+        type="button"
+        onclick="switchTab('cleaning')"
+        class="tab-btn flex items-center justify-center gap-2 px-3 py-2.5 rounded-lg text-xs sm:text-sm font-semibold transition-all cursor-pointer text-[#4f4438] hover:bg-[#f2eadb]"
+      >
+        <span>🧹</span>
+        <span id="tab-label-cleaning">環境清潔</span>
+      </button>
+      <button
+        id="tab-btn-procurement"
+        type="button"
+        onclick="switchTab('procurement')"
+        class="tab-btn flex items-center justify-center gap-2 px-3 py-2.5 rounded-lg text-xs sm:text-sm font-semibold transition-all cursor-pointer text-[#4f4438] hover:bg-[#f2eadb]"
+      >
+        <span>📦</span>
+        <span id="tab-label-procurement">採購與合約</span>
+      </button>
+      <button
+        id="tab-btn-staff"
+        type="button"
+        onclick="switchTab('staff')"
+        class="tab-btn flex items-center justify-center gap-2 px-3 py-2.5 rounded-lg text-xs sm:text-sm font-semibold transition-all cursor-pointer text-[#4f4438] hover:bg-[#f2eadb]"
+      >
+        <span>👥</span>
+        <span id="tab-label-staff">人事管理與發展建議</span>
+      </button>
+    </nav>
+
+    <!-- Dynamic Tab Content Container -->
+    <div id="tab-content" class="tab-panel space-y-6"></div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-[#fdfaf3] border-t border-[#e3d7c3] py-4 mt-8">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-[#6f6354]">
+      <span id="footer-left">錦綉花園物業管理處 — 環境服務部 (ESD) ｜ 2026年11月份營運及風險控管數據報告</span>
+      <span id="footer-right">僅供管理層審閱｜Internal Management Review</span>
+    </div>
+  </footer>
+
+  <script>
+    let currentLang = 'zh';
+    let currentTab = 'landscape';
+    let chartInstances = {};
+
+    const I18N = {
+      zh: {
+        badge: '行政管理儀表板 · Executive Review',
+        title: '簡報： 2026年11月份環境服務部營運、財務及風險控管數據報告',
+        date: '日期： 2026年12月1日  |  錦綉花園物業管理處 — 環境服務部 (ESD)',
+        summary: '團隊共處理屋苑內服務個案 489宗。以下為園境、清潔、採購及物業營運之數據記錄與分析。',
+        period: '2026年度 · 11月份數據',
+        printBtn: '列印 / PDF',
+        kpi1Label: '本月處理屋苑個案',
+        kpi1Sub: '100% 已跟進',
+        kpi2Label: '大型營運合約總估值',
+        kpi2Sub: '7 份合約',
+        kpi3Label: 'P.P. 採購單報價確認率',
+        kpi3Sub: '193 / 197 宗',
+        kpi4Label: '職安健 (OSH) 平安卡合規率',
+        kpi4Sub: '編制 75 人',
+        execChart1: '各部門採購單分佈 (總數 197 宗)',
+        execChart2: '2026年首11個月滅鼠成效累計 (749 隻)',
+        tabs: {
+          landscape: '園境管理',
+          cleaning: '環境清潔',
+          procurement: '採購與合約',
+          staff: '人事管理與發展建議'
+        },
+        footerLeft: '錦綉花園物業管理處 — 環境服務部 (ESD) ｜ 2026年11月份營運及風險控管數據報告',
+        footerRight: '僅供管理層審閱｜Internal Management Review'
+      },
+      en: {
+        badge: 'Executive Management Dashboard · Review',
+        title: 'Briefing: Nov 2026 ESD Operations, Financial & Risk Control Report',
+        date: 'Date: 1 Dec 2026  |  Fairview Park Management Office — Environmental Services Dept (ESD)',
+        summary: 'The team handled 489 estate service cases in November 2026. Below is the operational data and analysis for Landscaping, Cleaning, Procurement & Staff Management.',
+        period: 'FY2026 · November Data',
+        printBtn: 'Print / PDF',
+        kpi1Label: 'Total Service Cases (Nov)',
+        kpi1Sub: '100% Tracked',
+        kpi2Label: 'Active Major Contracts Value',
+        kpi2Sub: '7 Contracts',
+        kpi3Label: 'P.P. Quote Confirmation Rate',
+        kpi3Sub: '193 / 197 Forms',
+        kpi4Label: 'OSH Green Card Compliance',
+        kpi4Sub: '75 Staff Total',
+        execChart1: 'Procurement Breakdown by Dept (197 Forms)',
+        execChart2: '2026 Cumulative Rat Capture (749 Rats)',
+        tabs: {
+          landscape: 'Landscape',
+          cleaning: 'Cleaning',
+          procurement: 'Procurement',
+          staff: 'Staff & Advisory'
+        },
+        footerLeft: 'Fairview Park Management Office — ESD ｜ Nov 2026 Operations & Risk Control Report',
+        footerRight: 'Internal Management Review Only'
+      }
+    };
+
+    const TAB_DATA = {
+      landscape: {
+        zh: {
+          heading: '園境及樹木管理部：服務 KPI、樹木風險與綠化專案',
+          kpis: [
+            { label: '已完成客戶個案', value: '36 宗', sub: '24 宗 ≤5天完工 (67%)' },
+            { label: '本月修剪樹木', value: '158 棵', sub: '水軟及過密枝條' },
+            { label: '分區剪草天數', value: '6 天', sub: '外圍 3 / 其他各 1' },
+            { label: '高風險樹木申報', value: '2 棵', sub: 'FPW-085 & BRW-004' }
+          ],
+          chart1Title: '本月分區剪草天數 (共 6 天)',
+          chart2Title: '客戶個案 5 天 SLA 達標率',
+          headers: ['指標與項目類別', '統計數據 / 樹號', '營運成就、服務 KPI 與風險管控措施'],
+          rows: [
+            ['客戶服務 KPI', '全月 36 宗 (18/10-17/11)', ['24 宗於 5 天內完工（達標率 67%），處理量較 10 月大增 140%', '處理紫北污水廠木麻黃倒塌隱憂、大道西及紅荷路補種訴求', '聯絡 1823 清理大閘外政府路雜草，並通知中電修剪近電線桿樹木']],
+            ['樹木風險評估', 'FPW-085 / BRW-004', ['高風險樹木 FPW-085 及 BRW-004 表格 2 報告已呈交政府審批', '完成紫西及污水廠外圍鋸竹，擴闊保護堤巡邏通道', '外判承辦商於 10 月底完成大道樹圈及公園剪草工程']],
+            ['常規修剪與病蟲害', '全月修剪 158 棵樹木', ['加強清理大道樹木水軟、斷枝、枯枝及下垂枝', '完成行道樹、外圍及公園共 158 棵樹木之過密枝條修剪', 'P32 火焰樹進行噴藥驅蟲，降低安全與蟲害風險']],
+            ['綠化保養與景觀專案', '補種風鈴木 / 剪草 6 天', ['P31 補種 2 棵風鈴木；FPW-143 及 FPN-005 補種黃鐘花及金蒲桃', '大閘中央花槽改種鋪地植物以擴闊司機視角，提升交通安全', '第二批廢棄樹木（2/11）運往 Y-Park 循環再用，並已訂購第二批大道樹苗']],
+            ['後勤安全與職安健', '園境組前線團隊', ['新增 1 名同事報讀「第一類移動式升降台（MEWP）」安全操作證', '苗圃水喉加裝延長膠管引水入渠，消除地面濕滑跌倒隱患', '整理苗圃及倉庫通道迎檢職安局巡查，並持續更新全邨樹牌']]
+          ]
+        },
+        en: {
+          heading: 'Landscaping & Tree Management: Service KPIs, Tree Risk & Enhancement',
+          kpis: [
+            { label: 'Client Cases Solved', value: '36', sub: '24 ≤5 Days (67% SLA)' },
+            { label: 'Trees Trimmed', value: '158', sub: 'Water sprouts & canopy' },
+            { label: 'Grass-Cutting Days', value: '6 Days', sub: 'Perimeter 3 / Other 3' },
+            { label: 'Form 2 Submissions', value: '2', sub: 'FPW-085 & BRW-004' }
+          ],
+          chart1Title: 'Grass-Cutting Days by Zone (6 Total)',
+          chart2Title: 'Client Case 5-Day SLA Resolution',
+          headers: ['Category', 'Stats / Tree ID', 'Achievements, KPIs & Risk Controls'],
+          rows: [
+            ['Customer Service KPI', '36 Cases (18/10-17/11)', ['24 cases completed within 5 days (67% SLA met; +140% volume vs Oct)', 'Resolved sewage plant Casuarina concern & Boulevard West/Hung Ho replanting requests', 'Escalated outside-gate weeds via 1823 & notified CLP to prune near power lines']],
+            ['Tree Risk Assessment', 'FPW-085 / BRW-004', ['Form 2 assessments for FPW-085 & BRW-004 submitted to Govt for approval', 'Cleared bamboo near Fai West/sewage plant to widen patrol path', 'Contractor completed boulevard tree rings & park grass cutting']],
+            ['Pruning & Pest Control', '158 Trees Pruned', ['Cleared water sprouts, dead, broken & low-hanging branches along boulevard', 'Pruned 158 dense-canopy trees across roadside, perimeter & parks', 'Applied pest control spray to P32 flame tree']],
+            ['Enhancement & Lawns', 'Replanting / 6 Lawn Days', ['Planted 2 Trumpet Trees at P31; Cassia & Xanthostemon at FPW-143/FPN-005', 'Replaced Main Gate central planter with groundcover to improve driver sightlines', 'Sent 2nd batch of green waste to Y-Park (2/11); ordered Batch 2 boulevard saplings']],
+            ['Logistics & OSH', 'Frontline Landscape Team', ['1 additional staff enrolled in Class 1 MEWP safety certificate', 'Added hose extension at nursery tap to prevent slippery floors', 'Cleared warehouse walkways for OSHC inspection & updated estate tree tags']]
+          ]
+        }
+      },
+      cleaning: {
+        zh: {
+          heading: '環境清潔部：衛生指標、消殺成效與設備安全應變',
+          kpis: [
+            { label: '本月捕獲老鼠 (累計 749)', value: '24 隻', sub: '投餌 231 宗 (YTD)' },
+            { label: '清理狗糞個案', value: '141 宗', sub: '處理死鳥 36 隻' },
+            { label: '車隊例檢與維修', value: '5 部車', sub: '本部總數 10 部' },
+            { label: '環保回收活動', value: '3 場', sub: 'ESG 數據系統登記' }
+          ],
+          chart1Title: '11月份日常衛生工作數量',
+          chart2Title: '青苔積壓清理進度 (13 宗)',
+          headers: ['管理範疇', '統計數量', '營運成就與突發安全應變措施'],
+          rows: [
+            ['消殺防鼠專案', '累計投餌 231 / 捕鼠 749', ['首11個月累計處理投餌請求 231 宗（11月新增 10 宗）', '首11個月累計捕獲老鼠 749 隻（11月新增 24 隻）', '安排滅蟲公司清理大道東 FPE-42 及 FPE-52 樹上蜂巢；聯繫「吞天蛙」滅蚊機測試']],
+            ['常規環境衛生', '狗糞 141 / 死鳥 36 / 青苔 8', ['清理狗糞 141 宗、死鳥 36 隻、街道排泄物清洗 5 宗（100% 完成）', '10月積壓青苔 13 宗已完成清洗 8 宗（餘 5 宗跟進中）', '完成巴士站頂清洗及 A 座飯堂講座佈置 2 次；晨運徑清洗延至 12 月']],
+            ['環保回收與社區推廣', '3 場回收日', ['於露天劇場及苗圃舉辦 3 場環保回收日（元朗墟、綠在元朗、喵巴士）', '系統化核實並登錄各類回收物重量，建立 ESG 及減廢數據基礎', '商討 2027 年度環保回收日安排，並籌備 12 月市中心跑步活動物資']],
+            ['車隊維護與安全應變', '10 部車輛管理', ['執行 VT1621 冷氣、XP9770 水車系統、YF3949 漏油、VU6696 例檢及 ZC7931 年檢', '推進垃圾車 EC-YJ8408 及 YK7779 改裝輕量化鋁合金尾板立項（約 $25,000/車）']],
+            ['團隊培訓與職安健', 'OSHC 正式巡查', ['垃圾房增設科文、掃街、司機及雜工 4 個異常圖片檔案夾，杜絕重複失誤', '指導新調配科文熟悉倉庫物資管理及員工編更流程', '11月10日順利陪同職安健人員完成邨內街道正式巡查，全面合規']]
+          ]
+        },
+        en: {
+          heading: 'Environmental Cleaning: Hygiene KPIs, Pest Control & Fleet Safety',
+          kpis: [
+            { label: 'Rats Caught Nov (749 YTD)', value: '24', sub: '231 Bait Requests YTD' },
+            { label: 'Dog Waste Cleanups', value: '141', sub: '36 Dead Birds Cleared' },
+            { label: 'Fleet Vehicles Serviced', value: '5', sub: 'Out of 10 Total Fleet' },
+            { label: 'Recycling Events', value: '3', sub: 'ESG Database Logged' }
+          ],
+          chart1Title: 'November Hygiene Task Volume',
+          chart2Title: 'Moss Backlog Clearance (13 Cases)',
+          headers: ['Scope', 'Key Metrics', 'Operational Achievements & Safety Response'],
+          rows: [
+            ['Rodent & Pest Control', '231 Bait / 749 Rats YTD', ['Handled 231 resident bait requests YTD (+10 in Nov)', 'Captured 749 rats YTD (+24 in Nov)', 'Cleared wasp nests at FPE-42 & FPE-52; arranged mosquito-trap vendor demo']],
+            ['Routine Hygiene', '141 Dog Waste / 36 Birds', ['Cleared 141 dog waste cases, 36 dead birds & 5 street washes (100% done)', 'Cleared 8 of 13 Oct moss backlog cases (5 remaining)', 'Washed bus stop roofs & supported 2 canteen seminars; jogging trail wash moved to Dec']],
+            ['Recycling & ESG', '3 Community Drives', ['Hosted 3 recycling days at Amphitheatre & Nursery', 'Verified monthly recycling tonnage for ESG reporting', 'Planned 2027 recycling schedule & Dec Town Centre Run supplies']],
+            ['Fleet Maintenance', '10 Dedicated Vehicles', ['Serviced VT1621 AC, XP9770 tank, YF3949 leak, VU6696 & ZC7931 annual check', 'Advanced aluminum tailgate retrofit proposal for EC-YJ8408 & YK7779 (~$25K each)']],
+            ['Training & OSH', 'OSHC Inspection Done', ['Added 4 complaint/defect photo folders in refuse rooms for staff training', 'Guided newly reassigned foreman on inventory & rostering', 'Completed formal OSHC street inspection on 10 Nov with full compliance']]
+          ]
+        }
+      },
+      procurement: {
+        zh: {
+          heading: '採購部：合約管理、財務支出與處理效率',
+          kpis: [
+            { label: 'P.P. 採購單總處理量', value: '197 宗', sub: '43 新立項 / 154 跟進' },
+            { label: '報價確認率', value: '98.0%', sub: '193 宗已確認' },
+            { label: '已寄出支票數量', value: '136 張', sub: '142 宗發票已核銷' },
+            { label: '固定資產 (Capex)', value: '$25.8K', sub: '3 項資產升級' }
+          ],
+          chart1Title: 'P.P. Form 處理漏斗 (197 宗)',
+          chart2Title: '非合約資本與優化支出分佈 (HK$)',
+          headers: ['項目分類', '財務金額 / 宗數', '營運成就與流程控管狀態'],
+          rows: [
+            ['主要營運合約', '約 HK$5.89M (7 份)', ['核心合約：IT 物業管理系統重建（$2.80M）及 EC 全邨垃圾收集清潔（$2.53M，1年期）', '跟進 IT 網頁/APP（$123.7K）及 SD GPS 系統服務合約（$122.4K，30部車）', '落實 SD CCTV 保養（$115K）、增聘保安（$112.2K）及 2 年期保安制服合約（$89.1K）']],
+            ['基礎設施與環境優化', '約 HK$297,200 (7 項)', ['引入 IT AI 戶外巡掃清潔機器人 3 個月租賃試行（$38,900），探索科技降本', '執行 EG 大道西及南、紅荷路補種 14 棵樹木工程（$35,800）', '推進 SD Visitor Tracking ($75K)、TV Wall ($45.5K)、CCTV ($80K) 及門閘訊號燈 ($22K)']],
+            ['節日籌備與大型活動', 'HK$22,317', ['嚴控節慶預算，分 2 批採購共 68 件聖誕裝飾物資', '準時完成物資點收與配送，營造屋苑節日氛圍']],
+            ['固定資產 (Capex)', 'HK$25,760 (3 項)', ['IT G座保安室網絡交換機及配件 ($15,340)', 'IT PLANET 網絡交換機及電源模組 ($6,560)', 'IT UPS APC RBC43 電池 ($3,860)，確保通訊電力備援穩定']],
+            ['採購單效率與控本', '197 宗 (確認率 98.0%)', ['總量較 10 月 (107 宗) 大增 84.1%；發票核銷 142 宗、支票寄出 136 張', '透過淘寶/拼多多及實體店執行 20 單零用現金採購及 4 單月結採購 ($6,720)']]
+          ]
+        },
+        en: {
+          heading: 'Procurement: Contracts, Capex Spend & Processing Efficiency',
+          kpis: [
+            { label: 'Total P.P. Forms', value: '197', sub: '43 New / 154 Follow-up' },
+            { label: 'Quote Confirmation', value: '98.0%', sub: '193 Confirmed' },
+            { label: 'Cheques Dispatched', value: '136', sub: '142 Invoices Cleared' },
+            { label: 'Fixed Assets (Capex)', value: '$25.8K', sub: '3 Upgrades' }
+          ],
+          chart1Title: 'P.P. Form Processing Funnel (197)',
+          chart2Title: 'Non-Contract Spend Breakdown (HK$)',
+          headers: ['Category', 'Amount / Count', 'Achievements & Control Status'],
+          rows: [
+            ['Major Contracts', '~HK$5.89M (7 Active)', ['Core tenders: PMS Rebuild ($2.80M) & Waste Collection ($2.53M, 1-Yr)', 'Ongoing: Web/APP ($123.7K) & GPS system ($122.4K, 30 vehicles)', 'Finalized CCTV maintenance ($115K), Security top-up ($112.2K) & Uniforms ($89.1K)']],
+            ['Infrastructure & Works', '~HK$297,200 (7 Items)', ['IT AI outdoor sweeping robot 3-mo lease trial ($38,900)', 'EG replanting of 14 trees along Boulevard & Hung Ho Rd ($35,800)', 'SD Visitor Tracking ($75K), TV Wall ($45.5K), CCTV ($80K) & Gate Signals ($22K)']],
+            ['Festive & Events', 'HK$22,317', ['Procured 68 Christmas decor items across 2 batches within budget', 'Delivered on time for estate festive setup']],
+            ['Fixed Assets (Capex)', 'HK$25,760 (3 Items)', ['Block G security room network switch & parts ($15,340)', 'PLANET network switch & power module ($6,560)', 'UPS APC RBC43 battery ($3,860) for power backup']],
+            ['Processing Efficiency', '197 Forms (98.0% Quoted)', ['Volume up 84.1% vs Oct (107); 142 invoices cleared, 136 cheques issued', '20 petty cash direct/e-sourcing orders + 4 regular monthly orders ($6,720)']]
+          ]
+        }
+      },
+      staff: {
+        zh: {
+          heading: '人力資源、團隊管理、職安健合規與發展建議',
+          kpis: [
+            { label: '部門總編制', value: '75 人', sub: '8 後勤 / 67 前線' },
+            { label: '本月人事異動', value: '4 宗', sub: '1 入職 / 3 離職' },
+            { label: '本月審批假單', value: '49 宗', sub: '2 宗病假 (-21.0%)' },
+            { label: '植物外伸跟進個案', value: '7 宗', sub: '平安卡 100% 合規' }
+          ],
+          chart1Title: '11月份假期申請結構 (49 宗)',
+          chart2Title: '各部門採購需求佔比 (%)',
+          headers: ['營運項目', '核心數據', '詳細說明與跟進進度'],
+          rows: [
+            ['人事變動與離職管理', '編制 75 人 / 異動 4 宗', ['支援 8 位後勤及 67 位前線員工', '辦理 1 人入職（E611 李柏基，11/24 入職中班雜工）及 3 人離職（劉偉紅、徐金華、Donna Lam）', '完成 1 位即將約滿員工之法定健康檢查及續約手續']],
+            ['考勤、編更與假期審批', '49 宗假單 / 無縫接手', ['審批大假 28、病假 2、調假 15、補鐘 4（較 10 月減少 21.0%）', 'Donna Lam 11/15 離職後，主管即時無縫接手清潔組假期及 12 月更表', '安排 E556 蔣春香於 12 月由中班調回早班']],
+            ['工傷跟進與資產管理', '1 宗工傷 / 3 架續牌', ['持續跟進 E519 丘秀琴工傷個案（假期暫至 24/12），並已安排人手頂替', '與掃街員工劉偉紅進行個別紀律面談，記錄及訓示曠工事件', '完成 1 架 IT 及 2 架 ESD 車輛續牌，核對垃圾房雜項收入並移交入賬']],
+            ['職安健與社區風險管控', '100% 合規 / 7 宗外伸', ['平安卡有效合規率維持 100%，新增同事報讀 MEWP 升降台操作證', '11月10日順利完成職安局巡查，落實異常檔案夾及苗圃水喉防滑改裝', '跟進 7 宗植物外伸個案、Rich Castle 蚊子陷阱維護及應急飲用水儲備']]
+          ],
+          advisoryTitle: '發展建議與策略優化方向（管理層參考）',
+          advisorySubtitle: '結合 11 月營運數據與年底衝刺規劃，提出以下四項管理優化建議：',
+          advisoryItems: [
+            { title: '1. 加速垃圾車尾板輕量化改裝', desc: '針對垃圾車 EC-YJ8408 及 YK7779 尾板過重影響年檢問題，建議於 12 月至 1 月落實鋁合金尾板改裝（約 $25,000/車），確保車隊合規並降低停工風險。' },
+            { title: '2. 強化編更交接與跨崗位替補', desc: '因應負責編更同事 Donna Lam 離職及年底員工清年假，建議將排班SOP標準化並培訓後備科文，確保 12 月大型活動及日常清潔運作零中斷。' },
+            { title: '3. 推進 AI 清潔機器人與數碼巡查', desc: '善用本月啟動之 AI 戶外巡掃清潔機器人 3 個月租賃試行（$38,900），同步收集效能數據以配合 HK$2.8M PMS 重建項目，為長遠人力成本優化提供實證。' },
+            { title: '4. 擴大 ESG 廢木與社區回收統計', desc: '延續本月 3 場環保回收日及第二批廢木送往 Y-Park 循環再用之成效，建議於 2027 年設立回收重量 KPI 並納入管理層年度 ESG 匯報。' }
+          ]
+        },
+        en: {
+          heading: 'Staff Management, OSH Compliance & Strategic Advisory',
+          kpis: [
+            { label: 'Total Headcount', value: '75', sub: '8 Office / 67 Frontline' },
+            { label: 'HR Movements', value: '4', sub: '1 Hire / 3 Exits' },
+            { label: 'Leave Requests', value: '49', sub: '2 Sick Leave (-21.0%)' },
+            { label: 'Overhanging Plants', value: '7', sub: '100% Green Card' }
+          ],
+          chart1Title: 'November Leave Breakdown (49 Total)',
+          chart2Title: 'Procurement Share by Dept (%)',
+          headers: ['Area', 'Core Metrics', 'Details & Follow-up Status'],
+          rows: [
+            ['HR & Turnover', '75 Staff / 4 Moves', ['Supporting 8 office & 67 frontline staff across ESD', 'Onboarded E611 (PM worker) & settled 3 resignations cleanly', 'Completed statutory medical check & renewal for 1 expiring contract']],
+            ['Attendance & Rostering', '49 Leaves / Smooth Handover', ['Approved 28 AL, 2 SL, 15 swap & 4 comp-off (-21.0% vs Oct)', 'Supervisor took over rostering seamlessly after Donna Lam exit (15 Nov)', 'Restored E556 back to morning shift starting Dec']],
+            ['Work Injury & Assets', '1 Injury / 3 Renewals', ['Ongoing follow-up for E519 work injury (leave to 24 Dec); relief arranged', 'Conducted disciplinary interview regarding absenteeism record', 'Completed 1 IT & 2 ESD vehicle licence renewals; reconciled refuse-room income']],
+            ['OSH & Community Risk', '100% Compliant / 7 Cases', ['100% Green Card compliance; 1 staff enrolled in MEWP training', 'Completed OSHC formal inspection (10 Nov) with anti-slip nursery upgrades', 'Tracked 7 overhanging plant cases & Rich Castle trap maintenance']]
+          ],
+          advisoryTitle: 'Strategic Development & Optimization (Management Reference)',
+          advisorySubtitle: 'Combining November performance data with year-end priorities, four actionable recommendations are proposed:',
+          advisoryItems: [
+            { title: '1. Fast-Track Aluminum Tailgate Retrofit', desc: 'Complete the lightweight aluminum tailgate retrofit (~$25K/unit) for refuse trucks EC-YJ8408 & YK7779 to eliminate annual inspection weight failures and downtime.' },
+            { title: '2. Standardize Rostering Handover & Backup', desc: 'Following the rostering coordinator resignation, document scheduling SOPs and cross-train foremen to keep year-end leave clearing and event staffing seamless.' },
+            { title: '3. Track AI Sweeping Robot ROI', desc: 'Capture coverage and labour-saving KPIs during the 3-month AI outdoor sweeping robot lease ($38,900) to integrate into the HK$2.8M PMS digital workflow.' },
+            { title: '4. Formalize 2027 ESG Waste Metrics', desc: 'Build on the 3 monthly recycling days and Y-Park green-waste disposal by setting measurable annual waste-diversion KPIs for senior management ESG reporting.' }
+          ]
+        }
+      }
+    };
+
+    function destroyChart(id) {
+      if (chartInstances[id]) {
+        chartInstances[id].destroy();
+        delete chartInstances[id];
+      }
+    }
+
+    function renderExecCharts() {
+      const isZh = currentLang === 'zh';
+      destroyChart('execProcurement');
+      const ctx1 = document.getElementById('execProcurementChart');
+      if (ctx1) {
+        chartInstances['execProcurement'] = new Chart(ctx1, {
+          type: 'bar',
+          data: {
+            labels: isZh ? ['保安組', '清潔組', '園境組', '工程組', '資訊科技', '客服組', '行政/會計', '人事組'] : ['Security', 'Cleaning', 'Landscape', 'Eng', 'IT', 'CSD', 'Admin/AC', 'HR'],
+            datasets: [{
+              label: isZh ? '採購單數' : 'PP Count',
+              data: [48, 42, 34, 22, 19, 12, 12, 8],
+              backgroundColor: ['#2c2620', '#0f766e', '#166534', '#92400e', '#1d4ed8', '#b45309', '#6b7280', '#a16207'],
+              borderRadius: 6
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: { y: { beginAtZero: true, grid: { color: '#efe6d5' } }, x: { grid: { display: false } } }
+          }
+        });
+      }
+
+      destroyChart('execRat');
+      const ctx2 = document.getElementById('execRatChart');
+      if (ctx2) {
+        chartInstances['execRat'] = new Chart(ctx2, {
+          type: 'line',
+          data: {
+            labels: isZh ? ['9月累計', '10月累計', '11月累計'] : ['Sep YTD', 'Oct YTD', 'Nov YTD'],
+            datasets: [{
+              label: isZh ? '捕獲老鼠累計' : 'Rats Caught YTD',
+              data: [641, 725, 749],
+              borderColor: '#b45309',
+              backgroundColor: 'rgba(180, 83, 9, 0.14)',
+              fill: true,
+              tension: 0.3,
+              pointRadius: 5
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: { y: { min: 600, grid: { color: '#efe6d5' } }, x: { grid: { display: false } } }
+          }
+        });
+      }
+    }
+
+    function renderTabCharts(tabKey) {
+      const isZh = currentLang === 'zh';
+      destroyChart('subChart1');
+      destroyChart('subChart2');
+      const c1 = document.getElementById('subChart1');
+      const c2 = document.getElementById('subChart2');
+      if (!c1 || !c2) return;
+
+      if (tabKey === 'landscape') {
+        chartInstances['subChart1'] = new Chart(c1, {
+          type: 'bar',
+          data: {
+            labels: isZh ? ['外圍', '晨運徑', '紅荷路樹圈', '苗圃'] : ['Perimeter', 'Jog Trail', 'Hung Ho Rd', 'Nursery'],
+            datasets: [{ data: [3, 1, 1, 1], backgroundColor: ['#166534', '#15803d', '#65a30d', '#a3e635'], borderRadius: 6 }]
+          },
+          options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } }
+        });
+        chartInstances['subChart2'] = new Chart(c2, {
+          type: 'doughnut',
+          data: {
+            labels: isZh ? ['≤5天完成 (24宗)', '>5天完成 (12宗)'] : ['≤5 Days (24)', '>5 Days (12)'],
+            datasets: [{ data: [24, 12], backgroundColor: ['#166534', '#d6c8b2'] }]
+          },
+          options: { responsive: true, maintainAspectRatio: false }
+        });
+      } else if (tabKey === 'cleaning') {
+        chartInstances['subChart1'] = new Chart(c1, {
+          type: 'bar',
+          data: {
+            labels: isZh ? ['狗糞清理', '死鳥處理', '捕鼠(11月)', '青苔已清', '街道清洗'] : ['Dog Waste', 'Dead Birds', 'Rats (Nov)', 'Moss Done', 'Street Wash'],
+            datasets: [{ data: [141, 36, 24, 8, 5], backgroundColor: ['#0f766e', '#475569', '#b45309', '#0d9488', '#a16207'], borderRadius: 6 }]
+          },
+          options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } }
+        });
+        chartInstances['subChart2'] = new Chart(c2, {
+          type: 'doughnut',
+          data: {
+            labels: isZh ? ['已清洗 (8宗)', '跟進中 (5宗)'] : ['Cleared (8)', 'Pending (5)'],
+            datasets: [{ data: [8, 5], backgroundColor: ['#0f766e', '#d6c8b2'] }]
+          },
+          options: { responsive: true, maintainAspectRatio: false }
+        });
+      } else if (tabKey === 'procurement') {
+        chartInstances['subChart1'] = new Chart(c1, {
+          type: 'bar',
+          data: {
+            labels: isZh ? ['總單數', '已確認報價', '發票已核銷', '支票已寄出'] : ['Total PP', 'Quoted', 'Invoiced', 'Cheques'],
+            datasets: [{ data: [197, 193, 142, 136], backgroundColor: ['#1e3a8a', '#2563eb', '#0f766e', '#b45309'], borderRadius: 6 }]
+          },
+          options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } }
+        });
+        chartInstances['subChart2'] = new Chart(c2, {
+          type: 'doughnut',
+          data: {
+            labels: isZh ? ['基建優化 ($297.2K)', '固定資產 ($25.8K)', '節日活動 ($22.3K)'] : ['Works ($297.2K)', 'Capex ($25.8K)', 'Events ($22.3K)'],
+            datasets: [{ data: [297200, 25760, 22317], backgroundColor: ['#1e3a8a', '#b45309', '#0f766e'] }]
+          },
+          options: { responsive: true, maintainAspectRatio: false }
+        });
+      } else if (tabKey === 'staff') {
+        chartInstances['subChart1'] = new Chart(c1, {
+          type: 'doughnut',
+          data: {
+            labels: isZh ? ['大假 (28)', '調假 (15)', '補鐘 (4)', '病假 (2)'] : ['Annual (28)', 'Swap (15)', 'Comp-off (4)', 'Sick (2)'],
+            datasets: [{ data: [28, 15, 4, 2], backgroundColor: ['#9a3412', '#d97706', '#0f766e', '#cbd5e1'] }]
+          },
+          options: { responsive: true, maintainAspectRatio: false }
+        });
+        chartInstances['subChart2'] = new Chart(c2, {
+          type: 'bar',
+          data: {
+            labels: isZh ? ['SD 保安', 'EC 清潔', 'EG 園境', 'MD 工程', 'IT 科技', '其他部門'] : ['SD', 'EC', 'EG', 'MD', 'IT', 'Others'],
+            datasets: [{ data: [24.4, 21.3, 17.3, 11.2, 9.6, 16.2], backgroundColor: '#9a3412', borderRadius: 6 }]
+          },
+          options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } }
+        });
+      }
+    }
+
+    function renderActiveTab() {
+      const container = document.getElementById('tab-content');
+      const data = TAB_DATA[currentTab][currentLang];
+      const kpisHtml = data.kpis.map(k => `
+        <div class="rounded-xl border border-[#e3d7c3] bg-[#fffdf8] p-4 shadow-sm">
+          <div class="text-xs font-semibold text-[#6f6354]">${k.label}</div>
+          <div class="mt-1 text-xl font-bold text-[#2c2620] tabular-nums">${k.value}</div>
+          <div class="mt-0.5 text-xs text-amber-800">${k.sub}</div>
+        </div>
+      `).join('');
+
+      const rowsHtml = data.rows.map(r => `
+        <tr class="border-t border-[#e8decb] hover:bg-[#faf5ea] transition-colors">
+          <td class="px-4 py-3 font-semibold text-[#2c2620] align-top whitespace-nowrap">${r[0]}</td>
+          <td class="px-4 py-3 text-xs sm:text-sm font-medium text-amber-900 align-top whitespace-nowrap">${r[1]}</td>
+          <td class="px-4 py-3 text-xs sm:text-sm text-[#4a3f34] align-top">
+            <ul class="list-disc pl-4 space-y-1">
+              ${r[2].map(li => `<li>${li}</li>`).join('')}
+            </ul>
+          </td>
+        </tr>
+      `).join('');
+
+      let advisoryHtml = '';
+      if (data.advisoryItems) {
+        advisoryHtml = `
+          <div class="rounded-xl border border-amber-300/60 bg-[#fdf6e7] p-5 shadow-sm">
+            <h3 class="text-sm sm:text-base font-bold text-[#78350f] mb-1">💡 ${data.advisoryTitle}</h3>
+            ${data.advisorySubtitle ? `<p class="text-xs text-[#6f5a3f] mb-3">${data.advisorySubtitle}</p>` : ''}
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              ${data.advisoryItems.map(item => `
+                <div class="rounded-lg bg-[#fffdf8] border border-[#e6d5b8] p-4">
+                  <div class="text-xs sm:text-sm font-bold text-[#2c2620] mb-1.5">${item.title}</div>
+                  <p class="text-xs text-[#594d3f] leading-relaxed">${item.desc}</p>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      }
+
+      container.innerHTML = `
+        <div class="space-y-5">
+          <h2 class="text-lg sm:text-xl font-bold text-[#2c2620]">${data.heading}</h2>
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">${kpisHtml}</div>
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <div class="rounded-xl border border-[#e3d7c3] bg-[#fffdf8] p-4">
+              <h3 class="text-xs sm:text-sm font-bold text-[#2c2620] mb-2">${data.chart1Title}</h3>
+              <div class="h-52 relative"><canvas id="subChart1"></canvas></div>
+            </div>
+            <div class="rounded-xl border border-[#e3d7c3] bg-[#fffdf8] p-4">
+              <h3 class="text-xs sm:text-sm font-bold text-[#2c2620] mb-2">${data.chart2Title}</h3>
+              <div class="h-52 relative"><canvas id="subChart2"></canvas></div>
+            </div>
+          </div>
+          <div class="rounded-xl border border-[#e3d7c3] bg-[#fffdf8] overflow-hidden shadow-sm">
+            <div class="table-wrap overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead class="bg-[#2c2620] text-[#faf6ef] text-xs uppercase tracking-wide">
+                  <tr>
+                    ${data.headers.map(h => `<th class="px-4 py-3 font-semibold">${h}</th>`).join('')}
+                  </tr>
+                </thead>
+                <tbody>${rowsHtml}</tbody>
+              </table>
+            </div>
+          </div>
+          ${advisoryHtml}
+        </div>
+      `;
+
+      renderTabCharts(currentTab);
+    }
+
+    function setLanguage(lang) {
+      currentLang = lang;
+      const t = I18N[lang];
+      document.getElementById('badge-text').textContent = t.badge;
+      document.getElementById('report-title').textContent = t.title;
+      document.getElementById('report-date').textContent = t.date;
+      document.getElementById('top-summary-line').textContent = t.summary;
+      document.getElementById('data-period-tag').textContent = t.period;
+      document.getElementById('btn-print-label').textContent = t.printBtn;
+      document.getElementById('kpi-1-label').textContent = t.kpi1Label;
+      document.getElementById('kpi-1-sub').textContent = t.kpi1Sub;
+      document.getElementById('kpi-2-label').textContent = t.kpi2Label;
+      document.getElementById('kpi-2-sub').textContent = t.kpi2Sub;
+      document.getElementById('kpi-3-label').textContent = t.kpi3Label;
+      document.getElementById('kpi-3-sub').textContent = t.kpi3Sub;
+      document.getElementById('kpi-4-label').textContent = t.kpi4Label;
+      document.getElementById('kpi-4-sub').textContent = t.kpi4Sub;
+      document.getElementById('exec-chart-1-title').textContent = t.execChart1;
+      document.getElementById('exec-chart-2-title').textContent = t.execChart2;
+      document.getElementById('tab-label-landscape').textContent = t.tabs.landscape;
+      document.getElementById('tab-label-cleaning').textContent = t.tabs.cleaning;
+      document.getElementById('tab-label-procurement').textContent = t.tabs.procurement;
+      document.getElementById('tab-label-staff').textContent = t.tabs.staff;
+      document.getElementById('footer-left').textContent = t.footerLeft;
+      document.getElementById('footer-right').textContent = t.footerRight;
+
+      const btnZh = document.getElementById('btn-zh');
+      const btnEn = document.getElementById('btn-en');
+      if (lang === 'zh') {
+        btnZh.className = 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all cursor-pointer bg-amber-700 text-white shadow-sm';
+        btnEn.className = 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all cursor-pointer text-[#d9cfc1] hover:text-white';
+      } else {
+        btnEn.className = 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all cursor-pointer bg-amber-700 text-white shadow-sm';
+        btnZh.className = 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all cursor-pointer text-[#d9cfc1] hover:text-white';
+      }
+
+      renderExecCharts();
+      renderActiveTab();
+      if (window.ESDNav && typeof window.ESDNav.setLanguage === 'function') {
+        window.ESDNav.setLanguage(lang);
+      }
+    }
+
+    function printDashboard() {
+      window.print();
+    }
+
+    function switchTab(tabKey) {
+      currentTab = tabKey;
+      const keys = ['landscape', 'cleaning', 'procurement', 'staff'];
+      keys.forEach((k) => {
+        const btn = document.getElementById(`tab-btn-${k}`);
+        if (k === tabKey) {
+          btn.className = 'tab-btn flex items-center justify-center gap-2 px-3 py-2.5 rounded-lg text-xs sm:text-sm font-semibold transition-all cursor-pointer bg-[#2c2620] text-[#fffcf7] shadow-sm';
+        } else {
+          btn.className = 'tab-btn flex items-center justify-center gap-2 px-3 py-2.5 rounded-lg text-xs sm:text-sm font-semibold transition-all cursor-pointer text-[#4f4438] hover:bg-[#f2eadb]';
+        }
+      });
+      renderActiveTab();
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      setLanguage('zh');
+    });
+  </script>
+  <script src="./nav.js"></script>
+</body>
+</html>
