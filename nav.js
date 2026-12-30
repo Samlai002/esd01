@@ -1,10 +1,3 @@
-/**
- * 錦綉花園物業管理處 — 環境服務部 (ESD) 月份歸檔導覽模組
- * 使用方式：
- * 1. 日後新增月份報告時，只需在 ESD_REPORTS 陣列新增對應物件（例如 2027-01）。
- * 2. 各月 HTML 範本可透過 <body data-report-month="2026-12"> 或網址 ?month=YYYY-MM 識別目前月份。
- * 3. 支援同資料夾歸檔檔名（如 report-2026-12.html）及目前主檔 fallback，並於本機 file:// 預覽時提供安全提示。
- */
 (function (global) {
   'use strict';
 
@@ -29,18 +22,14 @@
       prev: '◀ 上一個月',
       next: '下一個月 ▶',
       selectAria: '選擇報告月份',
-      currentBadge: '目前月份',
-      missingNotice: (label, file) =>
-        `尚未找到「${label}」歸檔檔案（${file}）。請先建立該月份 HTML 範本，或沿用目前頁面預覽。`
+      currentBadge: '目前月份'
     },
     en: {
       archiveLabel: 'Archive',
       prev: '◀ Prev Month',
       next: 'Next Month ▶',
       selectAria: 'Select report month',
-      currentBadge: 'Current',
-      missingNotice: (label, file) =>
-        `Archive file for "${label}" (${file}) was not found. Please add the monthly HTML template or stay on the current view.`
+      currentBadge: 'Current'
     }
   };
 
@@ -50,85 +39,18 @@
   }
 
   function detectActiveKey() {
-    try {
-      const params = new URLSearchParams(global.location.search);
-      const qMonth = params.get('month');
-      if (qMonth && ESD_REPORTS.some((r) => r.key === qMonth)) {
-        return qMonth;
-      }
-    } catch (_) {
-      // 忽略網址解析例外
-    }
-
     const bodyAttr = document.body && document.body.getAttribute('data-report-month');
     if (bodyAttr && ESD_REPORTS.some((r) => r.key === bodyAttr)) {
       return bodyAttr;
     }
-
     const path = (global.location.pathname || '').toLowerCase();
     const matched = ESD_REPORTS.find((r) => path.includes(r.key));
     return matched ? matched.key : '2026-12';
   }
 
-  function showNotice(message) {
-    let banner = document.getElementById('esd-nav-notice');
-    if (!banner) {
-      banner = document.createElement('div');
-      banner.id = 'esd-nav-notice';
-      banner.className =
-        'no-print bg-amber-100 text-amber-950 border-b border-amber-300 px-4 py-2 text-xs flex items-center justify-between gap-3';
-      const host = document.getElementById('esd-month-nav-bar');
-      if (host && host.parentNode) {
-        host.parentNode.insertBefore(banner, host.nextSibling);
-      }
-    }
-    banner.innerHTML = `
-      <span class="font-medium">${message}</span>
-      <button type="button" class="px-2 py-0.5 rounded bg-amber-900/10 hover:bg-amber-900/20 font-semibold cursor-pointer" onclick="this.parentElement.remove()">✕</button>
-    `;
-  }
-
-    function navigateToReport(target, currentKey) {
+  function navigateToReport(target, currentKey) {
     if (!target || target.key === currentKey) return;
     global.location.href = target.file;
-  }
-
-
-    const lang = getLang();
-    const t = NAV_I18N[lang] || NAV_I18N.zh;
-    const label = lang === 'en' ? target.en : target.zh;
-
-    const isFileProtocol = global.location.protocol === 'file:';
-    const currentFile = (global.location.pathname.split('/').pop() || '').toLowerCase();
-
-    if (isFileProtocol) {
-      try {
-        const nextUrl = new URL(target.file, global.location.href);
-        if (currentFile === target.file.toLowerCase()) {
-          return;
-        }
-        global.location.href = nextUrl.toString();
-        return;
-      } catch (_) {
-        showNotice(t.missingNotice(label, target.file));
-        return;
-      }
-    }
-
-    fetch(target.file, { method: 'HEAD' })
-      .then((res) => {
-        if (res.ok) {
-          global.location.href = target.file;
-        } else {
-          const url = new URL(global.location.href);
-          url.searchParams.set('month', target.key);
-          showNotice(t.missingNotice(label, target.file));
-          global.history.replaceState({}, '', url.toString());
-        }
-      })
-      .catch(() => {
-        showNotice(t.missingNotice(label, target.file));
-      });
   }
 
   function renderMonthNav(containerId) {
@@ -232,4 +154,3 @@
     renderMonthNav('esd-month-nav-bar');
   }
 })(window);
-
