@@ -232,3 +232,4 @@
     renderMonthNav('esd-month-nav-bar');
   }
 })(window);
+
