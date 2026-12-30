@@ -161,11 +161,10 @@
             id="esd-prev-month-btn"
             type="button"
             ${prevReport ? '' : 'disabled'}
-            class="px-3 py-1.5 rounded-lg text-xs font-semibold border transition-all ${
-              prevReport
-                ? 'bg-[#352d25] text-[#fff8eb] border-[#5b4e40] hover:bg-amber-700 hover:border-amber-600 cursor-pointer'
-                : 'bg-[#2a241e] text-[#7c7062] border-[#3a322a] cursor-not-allowed'
-            }"
+            class="px-3 py-1.5 rounded-lg text-xs font-semibold border transition-all ${prevReport
+        ? 'bg-[#352d25] text-[#fff8eb] border-[#5b4e40] hover:bg-amber-700 hover:border-amber-600 cursor-pointer'
+        : 'bg-[#2a241e] text-[#7c7062] border-[#3a322a] cursor-not-allowed'
+      }"
           >
             ${t.prev}
           </button>
@@ -176,22 +175,20 @@
             class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-[#fdfaf3] text-[#2c2620] border border-[#d8cbb5] focus:outline-none focus:ring-2 focus:ring-amber-500 cursor-pointer"
           >
             ${ESD_REPORTS.map(
-              (r) =>
-                `<option value="${r.key}" ${r.key === ESD_REPORTS[activeIndex].key ? 'selected' : ''}>${
-                  lang === 'en' ? `${r.en} (${r.key})` : `${r.zh} (${r.key})`
-                }</option>`
-            ).join('')}
+        (r) =>
+          `<option value="${r.key}" ${r.key === ESD_REPORTS[activeIndex].key ? 'selected' : ''}>${lang === 'en' ? `${r.en} (${r.key})` : `${r.zh} (${r.key})`
+          }</option>`
+      ).join('')}
           </select>
 
           <button
             id="esd-next-month-btn"
             type="button"
             ${nextReport ? '' : 'disabled'}
-            class="px-3 py-1.5 rounded-lg text-xs font-semibold border transition-all ${
-              nextReport
-                ? 'bg-[#352d25] text-[#fff8eb] border-[#5b4e40] hover:bg-amber-700 hover:border-amber-600 cursor-pointer'
-                : 'bg-[#2a241e] text-[#7c7062] border-[#3a322a] cursor-not-allowed'
-            }"
+            class="px-3 py-1.5 rounded-lg text-xs font-semibold border transition-all ${nextReport
+        ? 'bg-[#352d25] text-[#fff8eb] border-[#5b4e40] hover:bg-amber-700 hover:border-amber-600 cursor-pointer'
+        : 'bg-[#2a241e] text-[#7c7062] border-[#3a322a] cursor-not-allowed'
+      }"
           >
             ${t.next}
           </button>
