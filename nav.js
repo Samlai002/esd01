@@ -88,8 +88,11 @@
     `;
   }
 
-  function navigateToReport(target, currentKey) {
+    function navigateToReport(target, currentKey) {
     if (!target || target.key === currentKey) return;
+    global.location.href = target.file;
+  }
+
 
     const lang = getLang();
     const t = NAV_I18N[lang] || NAV_I18N.zh;
